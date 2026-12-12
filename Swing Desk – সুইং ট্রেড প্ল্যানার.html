@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Swing Desk – সুইং ট্রেড প্ল্যানার</title>
+<meta name="claude:search" content="A mobile-friendly swing trading planner in Bengali for Indian stocks. Calculate position size from risk and stop-loss, run a setup checklist, log daily and monthly stock picks, and track win rate and profit. Works like a trading journal and risk calculator. No live market data.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213d;--mute:#5b6678;--line:#d5dbe5;--accent:#0f766e;--accent-ink:#fff;--gain:#15803d;--loss:#b42318;--warn:#a15c00;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#16213a;--ink:#e8edf6;--mute:#9aa6bb;--line:#2a3857;--accent:#2dd4bf;--accent-ink:#06201d;--gain:#4ade80;--loss:#f87171;--warn:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#16213a;--ink:#e8edf6;--mute:#9aa6bb;--line:#2a3857;--accent:#2dd4bf;--accent-ink:#06201d;--gain:#4ade80;--loss:#f87171;--warn:#fbbf24;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.35rem;margin:6px 0 2px}
+.sub{color:var(--mute);font-size:.88rem;margin:0 0 14px}
+nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:.86rem;padding:9px 2px;border-radius:9px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;font:inherit;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:var(--accent-ink);cursor:pointer;width:100%;margin-top:10px}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn.sm{width:auto;padding:6px 10px;font-size:.82rem;margin:0}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.res div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.res b{display:block;font-size:1.1rem}
+.res span{font-size:.76rem;color:var(--mute)}
+.msg{margin-top:10px;font-size:.88rem;padding:8px 10px;border-radius:8px;border-left:4px solid var(--warn);background:var(--bg)}
+.msg.bad{border-color:var(--loss)}.msg.ok{border-color:var(--gain)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.chk:last-of-type{border:0}.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.score{font-size:1.5rem;font-weight:700}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;font:inherit;font-size:.84rem;padding:7px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.pick{border-top:1px solid var(--line);padding:10px 0}
+.pick:first-child{border:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sym{font-weight:700;font-size:1.05rem}
+.tag{font-size:.74rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.g{color:var(--gain)}.l{color:var(--loss)}
+.meta{font-size:.84rem;color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:18px 6px;font-size:.92rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.links a{color:var(--accent);margin-right:12px;font-size:.88rem}
+.note{font-size:.78rem;color:var(--mute);margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Swing Desk</h1>
+<p class="sub">ট্রেডের আগে হিসাব, ট্রেডের পরে খাতা। লাইভ দাম এখানে নেই।</p>
+
+<nav role="tablist" aria-label="বিভাগ">
+<button role="tab" data-t="calc" aria-selected="true">হিসাব</button>
+<button role="tab" data-t="chk" aria-selected="false">চেকলিস্ট</button>
+<button role="tab" data-t="picks" aria-selected="false">পিকস</button>
+<button role="tab" data-t="stats" aria-selected="false">ফলাফল</button>
+</nav>
+
+<section id="calc" class="on">
+<div class="card">
+<div class="grid">
+<div><label for="cap">মূলধন (₹)</label><input id="cap" type="number" inputmode="decimal" value="300000"></div>
+<div><label for="rk">প্রতি ট্রেডে ঝুঁকি (%)</label><input id="rk" type="number" inputmode="decimal" step="0.1" value="1"></div>
+<div><label for="en">Entry (₹)</label><input id="en" type="number" inputmode="decimal" step="0.05"></div>
+<div><label for="sl">Stop-loss (₹)</label><input id="sl" type="number" inputmode="decimal" step="0.05"></div>
+</div>
+<div style="margin-top:10px"><label for="tg">Target (₹)</label><input id="tg" type="number" inputmode="decimal" step="0.05"></div>
+<div id="out"></div>
+<button class="btn" id="toPick">এই ট্রেড পিকসে যোগ করো</button>
+</div>
+<p class="note">নিয়ম: stop-loss entry-র নিচে, আর লাভ:ঝুঁকি অন্তত ২:১।</p>
+</section>
+
+<section id="chk">
+<div class="card">
+<div class="row"><b>Setup চেকলিস্ট</b><span class="score" id="score">0/8</span></div>
+<div id="items"></div>
+<div id="verdict" class="msg">কমপক্ষে ৬টা মিললে তবেই ট্রেডের কথা ভাবো।</div>
+<button class="btn ghost" id="resetChk">চেকলিস্ট খালি করো</button>
+</div>
+<div class="card links"><b>স্ক্রিনার ও চার্ট</b><div style="margin-top:6px">
+<a href="https://chartink.com" target="_blank" rel="noopener">Chartink</a>
+<a href="https://www.tickertape.in/screener" target="_blank" rel="noopener">Tickertape</a>
+<a href="https://www.tradingview.com" target="_blank" rel="noopener">TradingView</a></div></div>
+</section>
+
+<section id="picks">
+<div class="card">
+<b>নতুন পিক</b>
+<div class="grid" style="margin-top:8px">
+<div><label for="pS">স্টকের নাম</label><input id="pS" placeholder="যেমন: NYKAA"></div>
+<div><label for="pD">তারিখ</label><input id="pD" type="date"></div>
+<div><label for="pE">Entry</label><input id="pE" type="number" inputmode="decimal" step="0.05"></div>
+<div><label for="pQ">শেয়ার সংখ্যা</label><input id="pQ" type="number" inputmode="numeric"></div>
+<div><label for="pL">Stop-loss</label><input id="pL" type="number" inputmode="decimal" step="0.05"></div>
+<div><label for="pT">Target</label><input id="pT" type="number" inputmode="decimal" step="0.05"></div>
+</div>
+<div style="margin-top:10px"><label for="pN">কেন নিচ্ছো (setup)</label><input id="pN" placeholder="যেমন: 50-DMA-তে বাউন্স"></div>
+<div id="pMsg"></div>
+<button class="btn" id="addPick">পিক সেভ করো</button>
+</div>
+<div class="seg" id="flt">
+<button data-f="today" aria-pressed="true">আজ</button>
+<button data-f="month" aria-pressed="false">এই মাস</button>
+<button data-f="all" aria-pressed="false">সব</button>
+</div>
+<div class="card" id="list"></div>
+</section>
+
+<section id="stats">
+<div class="card" id="sum"></div>
+<div class="card"><b>মাসওয়ারি</b><div id="mon" style="margin-top:6px"></div></div>
+<p class="note">ডেটা শুধু এই ডিভাইসের ব্রাউজারে থাকে। এটা পরামর্শ না, শুধু নিজের হিসাব রাখার খাতা।</p>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KEY="swingdesk.picks";
+var picks=[];
+try{var s=localStorage.getItem(KEY);if(s)picks=JSON.parse(s)||[]}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function n(v){return Number(v).toLocaleString("en-IN",{maximumFractionDigits:2})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+$("pD").value=today();
+
+var tabs=document.querySelectorAll("nav button");
+function show(t){
+  tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t?"true":"false")});
+  document.querySelectorAll("section").forEach(function(x){x.classList.toggle("on",x.id===t)});
+  if(t==="picks")renderPicks();if(t==="stats")renderStats();
+}
+tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.t)})});
+
+/* calculator */
+var calcRes=null;
+function calc(){
+  var cap=+$("cap").value,rk=+$("rk").value,en=+$("en").value,sl=+$("sl").value,tg=+$("tg").value;
+  var o=$("out");calcRes=null;
+  if(!(cap>0&&rk>0&&en>0&&sl>0)){o.innerHTML='<div class="msg">মূলধন, ঝুঁকি, Entry আর Stop-loss দিলে হিসাব দেখাবে।</div>';return}
+  var per=en-sl;
+  if(per<=0){o.innerHTML='<div class="msg bad">Stop-loss Entry-র নিচে হতে হবে (শুধু কেনার ট্রেডের হিসাব)।</div>';return}
+  var risk=cap*rk/100,qty=Math.floor(risk/per),capped=false;
+  if(qty*en>cap){qty=Math.floor(cap/en);capped=true}
+  if(qty<1){o.innerHTML='<div class="msg bad">এই ঝুঁকিতে একটা শেয়ারও কেনা যায় না। Stop-loss কাছে আনো বা ঝুঁকি বাড়াও।</div>';return}
+  var pos=qty*en,loss=qty*per,rr=tg>en?(tg-en)/per:0,prof=tg>en?qty*(tg-en):0;
+  var h='<div class="res"><div><b>'+qty+'</b><span>শেয়ার</span></div><div><b>₹'+n(pos)+'</b><span>পজিশন ('+n(pos/cap*100)+'% মূলধন)</span></div><div><b class="l">₹'+n(loss)+'</b><span>সর্বোচ্চ ক্ষতি</span></div><div><b class="g">'+(prof?'₹'+n(prof):'–')+'</b><span>সম্ভাব্য লাভ</span></div></div>';
+  if(tg>0){
+    if(tg<=en)h+='<div class="msg bad">Target Entry-র উপরে হতে হবে।</div>';
+    else if(rr<2)h+='<div class="msg bad">লাভ:ঝুঁকি '+n(rr)+':১। ২:১-এর নিচে, এই ট্রেড এড়ানো ভালো।</div>';
+    else h+='<div class="msg ok">লাভ:ঝুঁকি '+n(rr)+':১। শর্ত পূরণ হয়েছে।</div>';
+  }
+  if(capped)h+='<div class="msg">মূলধনের সীমায় শেয়ার কমানো হয়েছে, তাই আসল ঝুঁকি '+n(loss/cap*100)+'%।</div>';
+  o.innerHTML=h;calcRes={qty:qty,en:en,sl:sl,tg:tg};
+}
+["cap","rk","en","sl","tg"].forEach(function(i){$(i).addEventListener("input",calc)});
+calc();
+$("toPick").addEventListener("click",function(){
+  if(!calcRes){calc();if(!calcRes)return}
+  $("pE").value=calcRes.en;$("pL").value=calcRes.sl;$("pT").value=calcRes.tg||"";$("pQ").value=calcRes.qty;
+  show("picks");$("pS").focus();
+});
+
+/* checklist */
+var items=["দাম 50-DMA ও 200-DMA-র উপরে","পরিষ্কার ট্রেন্ড (higher high, higher low)","নির্দিষ্ট setup আছে (breakout বা support-এ বাউন্স)","ভলিউম গড়ের চেয়ে বেশি বা ভালো","Stop-loss কাছাকাছি বসানো যায়","লাভ:ঝুঁকি অন্তত ২:১","আগামী কয়েক দিনে earnings নেই","Nifty বা sector-এর ট্রেন্ড বিরুদ্ধে নয়"];
+var box=$("items");
+items.forEach(function(t,i){var d=document.createElement("label");d.className="chk";d.style.color="var(--ink)";d.style.fontSize="1rem";
+  d.innerHTML='<input type="checkbox" data-i="'+i+'"><span>'+t+'</span>';box.appendChild(d)});
+function score(){
+  var c=box.querySelectorAll("input:checked").length;$("score").textContent=c+"/8";
+  var v=$("verdict");
+  if(c>=6){v.className="msg ok";v.textContent="শর্ত মোটামুটি মিলেছে। এবার stop-loss আর পজিশন সাইজ হিসাব করো।"}
+  else if(c>=4){v.className="msg";v.textContent="অর্ধেকের বেশি মেলেনি, আরও ভালো setup-এর অপেক্ষা করো।"}
+  else{v.className="msg bad";v.textContent="কমপক্ষে ৬টা মিললে তবেই ট্রেডের কথা ভাবো।"}
+}
+box.addEventListener("change",score);
+$("resetChk").addEventListener("click",function(){box.querySelectorAll("input").forEach(function(x){x.checked=false});score()});
+score();
+
+/* picks */
+var filter="today";
+document.querySelectorAll("#flt button").forEach(function(b){b.addEventListener("click",function(){
+  filter=b.dataset.f;document.querySelectorAll("#flt button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});renderPicks()})});
+$("addPick").addEventListener("click",function(){
+  var s=$("pS").value.trim().toUpperCase(),e=+$("pE").value,l=+$("pL").value,t=+$("pT").value,q=+$("pQ").value,m=$("pMsg");
+  if(!s||!(e>0)||!(l>0)||!(q>0)){m.innerHTML='<div class="msg bad">নাম, Entry, Stop-loss আর শেয়ার সংখ্যা দিতে হবে।</div>';return}
+  if(l>=e){m.innerHTML='<div class="msg bad">Stop-loss Entry-র নিচে হতে হবে।</div>';return}
+  picks.unshift({id:Date.now(),s:s,d:$("pD").value||today(),e:e,l:l,t:t||0,q:q,n:$("pN").value.trim(),x:null,cd:null});
+  save();["pS","pE","pL","pT","pQ","pN"].forEach(function(i){$(i).value=""});
+  m.innerHTML='<div class="msg ok">সেভ হয়েছে।</div>';renderPicks();
+});
+function inFilter(p){var t=today();return filter==="all"||(filter==="today"&&p.d===t)||(filter==="month"&&p.d.slice(0,7)===t.slice(0,7))}
+function renderPicks(){
+  var L=picks.filter(inFilter),h="";
+  if(!L.length){$("list").innerHTML='<div class="empty">এই সময়ের কোনো পিক নেই। উপরে নিজের পছন্দের স্টক যোগ করো।</div>';return}
+  L.forEach(function(p){
+    var st,body="";
+    if(p.x===null){st='<span class="tag">খোলা</span>';
+      body='<div style="display:flex;gap:6px;margin-top:8px"><input type="number" inputmode="decimal" step="0.05" placeholder="Exit দাম" data-x="'+p.id+'" style="padding:6px 8px"><button class="btn sm" data-c="'+p.id+'">বন্ধ করো</button><button class="btn sm ghost" data-d="'+p.id+'">মুছো</button></div>'}
+    else{var pl=(p.x-p.e)*p.q;st='<b class="'+(pl>=0?"g":"l")+'">'+(pl>=0?"+":"-")+'₹'+n(Math.abs(pl))+'</b>';
+      body='<div class="meta">Exit ₹'+n(p.x)+' ('+((p.x-p.e)/(p.e-p.l)).toFixed(2)+'R) · <a href="#picks" data-d="'+p.id+'" style="color:var(--mute)">মুছো</a></div>'}
+    h+='<div class="pick"><div class="row"><span class="sym">'+esc(p.s)+'</span>'+st+'</div><div class="meta">'+esc(p.d)+' · '+p.q+' শেয়ার · Entry ₹'+n(p.e)+' · SL ₹'+n(p.l)+(p.t?' · Target ₹'+n(p.t):'')+'</div>'+(p.n?'<div class="meta">'+esc(p.n)+'</div>':'')+body+'</div>';
+  });
+  $("list").innerHTML=h;
+}
+$("list").addEventListener("click",function(ev){
+  var c=ev.target.getAttribute("data-c"),d=ev.target.getAttribute("data-d");
+  if(c){var inp=$("list").querySelector('input[data-x="'+c+'"]'),v=+inp.value;if(!(v>0)){inp.focus();return}
+    picks.forEach(function(p){if(String(p.id)===c){p.x=v;p.cd=today()}});save();renderPicks()}
+  if(d){ev.preventDefault();picks=picks.filter(function(p){return String(p.id)!==d});save();renderPicks()}
+});
+
+/* stats */
+function renderStats(){
+  var cl=picks.filter(function(p){return p.x!==null}),op=picks.length-cl.length;
+  if(!cl.length){$("sum").innerHTML='<div class="empty">বন্ধ করা কোনো ট্রেড নেই। পিকস থেকে ট্রেড বন্ধ করলে এখানে ফল দেখাবে।</div>'+(op?'<div class="meta" style="text-align:center">খোলা পিক: '+op+'</div>':'');$("mon").innerHTML="";return}
+  var w=0,tot=0,rs=0;cl.forEach(function(p){var pl=(p.x-p.e)*p.q;if(pl>0)w++;tot+=pl;rs+=(p.x-p.e)/(p.e-p.l)});
+  $("sum").innerHTML='<div class="res" style="margin-top:0"><div><b>'+cl.length+'</b><span>বন্ধ ট্রেড</span></div><div><b>'+n(w/cl.length*100)+'%</b><span>জেতার হার</span></div><div><b class="'+(tot>=0?"g":"l")+'">'+(tot>=0?"+":"-")+'₹'+n(Math.abs(tot))+'</b><span>মোট লাভ/ক্ষতি</span></div><div><b>'+(rs/cl.length).toFixed(2)+'R</b><span>গড় R</span></div></div>'+(op?'<div class="meta" style="margin-top:8px">খোলা পিক: '+op+'</div>':'');
+  var m={};cl.forEach(function(p){var k=(p.cd||p.d).slice(0,7);m[k]=m[k]||{c:0,pl:0};m[k].c++;m[k].pl+=(p.x-p.e)*p.q});
+  var h='<table><tr><th>মাস</th><th>ট্রেড</th><th>ফল</th></tr>';
+  Object.keys(m).sort().reverse().forEach(function(k){var r=m[k];h+='<tr><td>'+k+'</td><td>'+r.c+'</td><td class="'+(r.pl>=0?"g":"l")+'">'+(r.pl>=0?"+":"-")+'₹'+n(Math.abs(r.pl))+'</td></tr>'});
+  $("mon").innerHTML=h+'</table>';
+}
+})();
+</script>
+</body>
+</html>
