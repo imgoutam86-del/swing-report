@@ -14,8 +14,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python volume.py
-      - run: | && cp volume.html docs/ && git add docs/volume.html
+            - run: |
+          mkdir -p docs
+          cp volume.html docs/
           git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add volume.html
-          git diff --cached --quiet || (git commit -m "volume screener update" && git pull --rebase && git push)
+          git config user.email "actions@github.com"
+          git add volume.html docs/volume.html
+          git diff --cached --quiet || git commit -m "volume update"
+          git pull --rebase --autostash
+          git push
