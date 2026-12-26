@@ -1,0 +1,29 @@
+name: swing-funda
+on:
+  schedule:
+    - cron: "30 12 * * 1-5"   # 6:00 PM IST
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance pandas requests
+      - run: python funda.py
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add funda.html
+          git diff --cached --quiet && exit 0
+          git commit -m "funda update"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
