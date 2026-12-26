@@ -1,0 +1,25 @@
+name: volume-app
+on:
+  push:
+    paths: [".github/workflows/app.yml"]
+  schedule:
+    - cron: "0 15 * * 1-5"
+permissions:
+  contents: write
+  pages: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 volume.py
+          mkdir -p docs
+          cp volume.html docs/volume.html
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/volume.html
+          git diff --cached --quiet || (git commit -m "app update" && git pull --rebase --autostash && git push)
+          gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds
+        env:
+          GH_TOKEN: ${{ github.token }}
